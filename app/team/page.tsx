@@ -21,10 +21,18 @@ async function getBaseUrl() {
   return `${protocol}://${host}`
 }
 
-async function getOfficials(baseUrl: string, season?: string): Promise<OfficialSummary[]> {
-  const url = season
-    ? `${baseUrl}/api/officials?season=${season}`
-    : `${baseUrl}/api/officials`
+async function getOfficials(
+  baseUrl: string,
+  season?: string,
+  from?: string,
+  to?: string
+): Promise<OfficialSummary[]> {
+  const query = new URLSearchParams()
+  if (season) query.set('season', season)
+  if (from) query.set('from', from)
+  if (to) query.set('to', to)
+  const qs = query.toString()
+  const url = `${baseUrl}/api/officials${qs ? `?${qs}` : ''}`
 
   const res = await fetch(url, {
     next: { revalidate: 60 }
@@ -52,12 +60,13 @@ async function getSeasons(baseUrl: string): Promise<string[]> {
 export default async function Team({
   searchParams,
 }: {
-  searchParams: Promise<{ season?: string }>
+  searchParams: Promise<{ season?: string; from?: string; to?: string }>
 }) {
   const params = await searchParams
   const season = params.season === 'all' ? undefined : (params.season || '2025-26')
+  const { from, to } = params
   const baseUrl = await getBaseUrl()
-  const officials = await getOfficials(baseUrl, season)
+  const officials = await getOfficials(baseUrl, season, from, to)
   const seasons = await getSeasons(baseUrl)
 
   return (
@@ -68,7 +77,7 @@ export default async function Team({
           <p className="text-white font-bold uppercase">On-ice officiating stats</p>
         </div>
 
-        <OfficialsPageClient officials={officials} seasons={seasons} currentSeason={season} />
+        <OfficialsPageClient officials={officials} seasons={seasons} currentSeason={season} dateFrom={from} dateTo={to} />
       </div>
     </main>
   )

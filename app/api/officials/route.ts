@@ -21,6 +21,22 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url)
     const season = searchParams.get('season')
+    const from = searchParams.get('from') // YYYY-MM-DD, inclusive
+    const to = searchParams.get('to') // YYYY-MM-DD, inclusive
+
+    const isValidDate = (d: string | null): d is string =>
+      !!d && /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d))
+
+    const dateFilter: Prisma.DateTimeFilter = {}
+    if (isValidDate(from)) dateFilter.gte = new Date(`${from}T00:00:00.000Z`)
+    if (isValidDate(to)) dateFilter.lte = new Date(`${to}T23:59:59.999Z`)
+    const hasDateFilter = dateFilter.gte !== undefined || dateFilter.lte !== undefined
+
+    const gameWhere: Prisma.GameWhereInput = {
+      ...(season && { season }),
+      ...(hasDateFilter && { date: dateFilter })
+    }
+    const hasGameFilter = Object.keys(gameWhere).length > 0
 
     const officials = await prisma.official.findMany({
       include: {
@@ -33,11 +49,9 @@ export async function GET(request: Request) {
               }
             }
           },
-          ...(season && {
+          ...(hasGameFilter && {
             where: {
-              game: {
-                season: season
-              }
+              game: gameWhere
             }
           })
         }
