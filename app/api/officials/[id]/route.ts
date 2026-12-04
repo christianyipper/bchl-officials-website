@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
+import { getCurrentSeason } from '@/lib/season'
 
 export async function GET(
   request: Request,
@@ -175,7 +176,7 @@ export async function GET(
       distinct: ['gameId']
     })
     const activeSeasons = [...new Set(officialSeasonGames.map(go => go.game.season))].sort()
-    const isActive = activeSeasons.includes('2025-26')
+    const isActive = activeSeasons.includes(getCurrentSeason())
 
     // Calculate ranks using efficient count queries
     // Rank = number of officials with MORE games + 1

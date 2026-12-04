@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import type { Prisma } from '@prisma/client'
+import { getCurrentSeason } from '@/lib/season'
+import { getOfficialRegion } from '@/lib/officialRegions'
 
 type OfficialWithRelations = Prisma.OfficialGetPayload<{
   include: {
@@ -61,21 +63,13 @@ export async function GET(request: Request) {
       }
     })
 
-    // Get active status for all officials (current season: 2025-26)
-    // This is a separate query to ensure we always check against current season
-    const activeStatusMap = new Map<string, boolean>()
-
-    for (const official of officials) {
-      const currentSeasonCount = await prisma.gameOfficial.count({
-        where: {
-          officialId: official.id,
-          game: {
-            season: '2025-26'
-          }
-        }
-      })
-      activeStatusMap.set(official.id, currentSeasonCount > 0)
-    }
+    // Active = has at least one game in the current season, regardless of the season being viewed
+    const currentSeasonRows = await prisma.gameOfficial.findMany({
+      where: { game: { season: getCurrentSeason() } },
+      select: { officialId: true },
+      distinct: ['officialId']
+    })
+    const activeIds = new Set(currentSeasonRows.map(r => r.officialId))
 
     // Calculate game counts for each official
     const officialsWithCounts = officials.map((official: OfficialWithRelations) => {
@@ -85,7 +79,8 @@ export async function GET(request: Request) {
         totalGames: official.games.length,
         refereeGames: official.games.filter(g => g.role === 'referee').length,
         linespersonGames: official.games.filter(g => g.role === 'linesperson').length,
-        isActive: activeStatusMap.get(official.id) || false,
+        isActive: activeIds.has(official.id),
+        region: getOfficialRegion(official.name),
         isOriginal57: official.original57 === 1,
         isAhl: official.ahl === 1,
         isEchl: official.echl === 1,

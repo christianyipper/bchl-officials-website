@@ -1,5 +1,6 @@
 import { headers } from 'next/headers'
 import OfficialsPageClient from '../components/OfficialsPageClient'
+import { getCurrentSeason } from '@/lib/season'
 
 interface OfficialSummary {
   id: string
@@ -12,6 +13,7 @@ interface OfficialSummary {
   isAhl: boolean
   isEchl: boolean
   isPwhl: boolean
+  region: string | null
 }
 
 async function getBaseUrl() {
@@ -63,7 +65,7 @@ export default async function Team({
   searchParams: Promise<{ season?: string; from?: string; to?: string }>
 }) {
   const params = await searchParams
-  const season = params.season === 'all' ? undefined : (params.season || '2025-26')
+  const season = params.season === 'all' ? undefined : (params.season || getCurrentSeason())
   const { from, to } = params
   const baseUrl = await getBaseUrl()
   const officials = await getOfficials(baseUrl, season, from, to)
