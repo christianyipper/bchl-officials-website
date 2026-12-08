@@ -196,7 +196,7 @@ export default function AdminGames() {
                 <div className="border-t border-gray-800 p-4 space-y-2">
                   {game.officials.map(o => (
                     <div key={o.id} className="flex items-center gap-3">
-                      <span className="text-sm flex-1">{o.name}</span>
+                      <span className="text-sm flex-1 min-w-0 truncate">{o.name}</span>
                       <select
                         value={o.role}
                         onChange={e => changeRole(game.id, o.id, e.target.value)}
@@ -217,11 +217,11 @@ export default function AdminGames() {
 
                   {/* Add official form */}
                   {addingTo === game.id ? (
-                    <div className="flex gap-2 mt-3 pt-3 border-t border-gray-800">
+                    <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-gray-800">
                       <select
                         value={addOfficialId}
                         onChange={e => setAddOfficialId(e.target.value)}
-                        className="bg-gray-800 text-white text-sm px-2 py-1 rounded border border-gray-700 flex-1"
+                        className="bg-gray-800 text-white text-sm px-2 py-1 rounded border border-gray-700 flex-1 min-w-0 basis-full sm:basis-0"
                       >
                         <option value="">Select official...</option>
                         {allOfficials
