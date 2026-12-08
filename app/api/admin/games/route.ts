@@ -30,7 +30,7 @@ export async function GET(request: Request) {
     include: {
       homeTeam: true,
       awayTeam: true,
-      officials: { include: { official: true } }
+      officials: { include: { official: { select: { name: true } } } }
     },
     orderBy: { date: 'desc' },
     take: 100

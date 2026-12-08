@@ -13,7 +13,7 @@ export async function POST(request: Request) {
 
   const gameOfficial = await prisma.gameOfficial.create({
     data: { gameId, officialId, role },
-    include: { official: true }
+    include: { official: { select: { name: true } } }
   })
 
   return NextResponse.json({

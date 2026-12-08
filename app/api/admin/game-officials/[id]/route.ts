@@ -13,7 +13,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const updated = await prisma.gameOfficial.update({
     where: { id },
     data: { role },
-    include: { official: true }
+    include: { official: { select: { name: true } } }
   })
   return NextResponse.json({
     id: updated.id,
