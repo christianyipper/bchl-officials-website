@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { getCurrentSeason } from '@/lib/season'
 
 function getDefaultDates() {
   const today = new Date()
@@ -120,7 +121,7 @@ export default function StatsPage() {
 
   // Season Stats state
   const [seasons, setSeasons] = useState<string[]>([])
-  const [activeSeason, setActiveSeason] = useState('2025-26')
+  const [activeSeason, setActiveSeason] = useState(getCurrentSeason())
   const [seasonStats, setSeasonStats] = useState<SeasonStats | null>(null)
   const [seasonLoading, setSeasonLoading] = useState(false)
   const [penaltyCategory, setPenaltyCategory] = useState('minors')
@@ -132,7 +133,7 @@ export default function StatsPage() {
       .then((data: string[]) => {
         setSeasons(data)
         if (data.length > 0) {
-          setActiveSeason(data.includes('2025-26') ? '2025-26' : data[0])
+          setActiveSeason(data.includes(getCurrentSeason()) ? getCurrentSeason() : data[0])
         }
       })
       .catch(() => {})

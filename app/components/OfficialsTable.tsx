@@ -14,6 +14,7 @@ interface OfficialSummary {
   isAhl: boolean
   isEchl: boolean
   isPwhl: boolean
+  region: string | null
 }
 
 type SortField = 'firstName' | 'lastName' | 'totalGames' | 'refereeGames' | 'linespersonGames'

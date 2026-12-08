@@ -1,18 +1,20 @@
 'use client'
 
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
+import { getCurrentSeason } from '@/lib/season'
 
 interface SeasonTabsProps {
   seasons: string[]
   currentSeason?: string
+  dropdownOnly?: boolean
 }
 
-export default function SeasonTabs({ seasons, currentSeason }: SeasonTabsProps) {
+export default function SeasonTabs({ seasons, currentSeason, dropdownOnly = false }: SeasonTabsProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const pathname = usePathname()
-  // Default to 2025-26 season if no season is specified
-  const activeSeason = currentSeason || searchParams.get('season') || '2025-26'
+  // Default to the current season if no season is specified
+  const activeSeason = currentSeason || searchParams.get('season') || getCurrentSeason()
 
   const handleSeasonChange = (season: string) => {
     if (season === 'all') {
@@ -24,8 +26,8 @@ export default function SeasonTabs({ seasons, currentSeason }: SeasonTabsProps) 
 
   return (
     <div>
-      {/* Mobile: dropdown */}
-      <div className="md:hidden relative inline-block">
+      {/* Dropdown (mobile, or always when dropdownOnly) */}
+      <div className={`${dropdownOnly ? '' : 'md:hidden '}relative inline-block`}>
         <select
           value={activeSeason}
           onChange={(e) => handleSeasonChange(e.target.value)}
@@ -46,6 +48,7 @@ export default function SeasonTabs({ seasons, currentSeason }: SeasonTabsProps) 
       </div>
 
       {/* Desktop: buttons */}
+      {!dropdownOnly && (
       <div className="hidden md:flex gap-2 flex-wrap">
         {seasons.map((season) => (
           <button
@@ -71,6 +74,7 @@ export default function SeasonTabs({ seasons, currentSeason }: SeasonTabsProps) 
           All Time
         </button>
       </div>
+      )}
     </div>
   )
 }
