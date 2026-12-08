@@ -209,9 +209,10 @@ export function getOfficialHometown(name: string): string | null {
   return hometownByName.get(normalizeOfficialName(name)) ?? null
 }
 
-export function getOfficialRegion(name: string): Region | null {
+// dbHometown: the hometown saved in the admin editor, which wins over OFFICIAL_HOMETOWNS
+export function getOfficialRegion(name: string, dbHometown?: string | null): Region | null {
   const override = regionOverrideByName.get(normalizeOfficialName(name))
   if (override) return override
-  const hometown = getOfficialHometown(name)
+  const hometown = dbHometown || getOfficialHometown(name)
   return hometown ? getRegionForHometown(hometown) : null
 }

@@ -38,6 +38,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Cannot merge an official with themselves' }, { status: 400 })
   }
 
+  const [source, targetBefore] = await Promise.all([
+    prisma.official.findUnique({ where: { id: sourceId } }),
+    prisma.official.findUnique({ where: { id: targetId } })
+  ])
+  if (!source || !targetBefore) {
+    return NextResponse.json({ error: 'Official not found' }, { status: 404 })
+  }
+
   // Get all game assignments for the source official
   const sourceGames = await prisma.gameOfficial.findMany({
     where: { officialId: sourceId }
@@ -59,8 +67,20 @@ export async function POST(request: Request) {
     }
   }
 
-  // Delete the source official
+  // Delete the source official. The target takes over its name (as an alias, so the scraper
+  // keeps mapping that spelling to the target) and any profile fields the target lacks.
   await prisma.official.delete({ where: { id: sourceId } })
+  await prisma.official.update({
+    where: { id: targetId },
+    data: {
+      aliases: [...new Set([...targetBefore.aliases, source.name, ...source.aliases])]
+        .filter(a => a !== targetBefore.name),
+      r_num: targetBefore.r_num ?? source.r_num,
+      l_num: targetBefore.l_num ?? source.l_num,
+      hometown: targetBefore.hometown ?? source.hometown,
+      debut: targetBefore.debut ?? source.debut
+    }
+  })
 
   const target = await prisma.official.findUnique({
     where: { id: targetId },

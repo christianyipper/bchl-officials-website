@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma'
 import { ScrapedGame } from './types'
 import { getSeasonFromDate } from '@/lib/season'
+import { findOrCreateOfficial } from '@/lib/officials'
 
 // Parse a time string like "7:02 PM" to minutes since midnight
 function parseTimeToMinutes(time: string): number | null {
@@ -84,11 +85,7 @@ export async function saveGameToDatabase(game: ScrapedGame) {
 
     // Process referees
     for (const refName of game.referees) {
-      const official = await prisma.official.upsert({
-        where: { name: refName },
-        update: {},
-        create: { name: refName }
-      })
+      const official = await findOrCreateOfficial(refName)
 
       officialPromises.push(
         prisma.gameOfficial.create({
@@ -103,11 +100,7 @@ export async function saveGameToDatabase(game: ScrapedGame) {
 
     // Process linespeople
     for (const linespersonName of game.linespeople) {
-      const official = await prisma.official.upsert({
-        where: { name: linespersonName },
-        update: {},
-        create: { name: linespersonName }
-      })
+      const official = await findOrCreateOfficial(linespersonName)
 
       officialPromises.push(
         prisma.gameOfficial.create({

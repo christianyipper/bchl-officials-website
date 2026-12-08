@@ -30,7 +30,10 @@ model Official {
   pwhl        Int               @default(0) // 1 if has PWHL experience, 0 otherwise
   r_num       Int?              // referee number
   l_num       Int?              // linesperson number
-  games       GameOfficial[]
+  hometown    String?           // "City, PROV"; falls back to OFFICIAL_HOMETOWNS in lib/officialRegions.ts
+  debut       DateTime?         @db.Date // first BCHL game, set by hand (may predate scraped data)
+  aliases     String[]          @default([]) // previous/misspelled names, so the scraper maps them to this official
+  games      GameOfficial[]
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
 }
